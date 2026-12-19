@@ -1,0 +1,8 @@
+{
+  "maxName": 16,
+  "maxTip": 100,
+  "perAuthor": 10,
+  "siteTotal": 1000,
+  "postsPerMinute": 5,
+  "bodyBytes": 4096
+}

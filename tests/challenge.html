@@ -1,0 +1,443 @@
+<!doctype html><meta charset="utf-8"><style>iframe{border:none;width:100vw;height:100vh}body{margin:0}</style><iframe src="/dist/fridge-lab.html"></iframe>
+<script>
+// 从首页进入游戏，模拟拖动与点选，逐关检查抽题、开关门与退出恢复。
+const frame=document.querySelector('iframe'), mode=location.search.slice(1)
+if(mode==='viewerMobile'||mode==='phone'||mode==='mobile'||mode==='compact'||mode==='spotMobile')frame.style.width='390px'
+frame.onload=async()=>{
+ const windowOfPage=frame.contentWindow
+ const d=frame.contentDocument,get=s=>d.querySelector(s)
+ const wait=ms=>new Promise(r=>setTimeout(r,ms))
+ const click=async s=>{get(s).click();await wait(65)}
+ const check=(ok,msg)=>{if(!ok)throw Error(msg);console.info('[验收]',msg)}
+ function drag(el,z){
+   const send=(type,element)=>{
+     const r=element.getBoundingClientRect()
+     el.dispatchEvent(new PointerEvent(type,{pointerId:7,bubbles:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2}))
+   }
+   send('pointerdown',el)
+   send('pointermove',get('[data-zone="'+z+'"]'))
+   send('pointerup',get('[data-zone="'+z+'"]'))
+ }
+ await wait(850)
+ const {groceries}=await import('/src/challengeRules.ts')
+ const answer=groceries.map(f=>f.allowed[0])
+ if(mode.startsWith('stock')){
+   check(d.querySelectorAll('.homeCrate img').length===3,'首页小菜筐')
+   if(mode.includes('Cycle')){
+     const before=[...d.querySelectorAll('.homeCrate img')].map(img=>img.alt)
+     const now=windowOfPage.Date.now
+     windowOfPage.Date.now=()=>now()+300001
+     d.dispatchEvent(new windowOfPage.Event('visibilitychange'))
+     await wait(400)
+     check([...d.querySelectorAll('.homeCrate img')].every(img=>!before.includes(img.alt)),'模拟五分钟后补货')
+     windowOfPage.Date.now=now
+     return
+   }
+   if(mode.includes('Shelf')){await click('.calls button');return}
+   if(mode.includes('Guide')){await click('.homeCrate>button');return}
+   if(!mode.includes('Room'))return
+   await click('[aria-label="温度设置"]')
+   await click('[aria-label="室温升温"]')
+   await click('[aria-label="关闭温控"]')
+   await click('.homeCrate .crate button');await wait(650)
+   await click('.labStart')
+   check(get('.climate input').value==='23','继承菜筐室温')
+   await click('.compareToggle')
+   check(get('.pairControls').textContent.includes('日晒菜筐'),'室温双组实验')
+   if(mode.includes('Quiz')){
+     await click('.predictStart')
+     check(get('.pairLabels').textContent.includes('室温'),'室温预测挑战')
+     await click('.guess')
+   }
+   return
+ }
+ const canvas=get('canvas')
+ const slider=async(channel,n)=>{
+   const el=get('.mixPanel .'+channel+' input')
+   Object.getOwnPropertyDescriptor(windowOfPage.HTMLInputElement.prototype,'value').set.call(el,n)
+   el.dispatchEvent(new windowOfPage.Event('input',{bubbles:true}))
+   await wait(60)
+ }
+ // 集成验收时间实验，确保播放、暂停、归零和返回图鉴能连续操作。
+ // 验证独立参数、单条时间轴与模式往返。
+ // 从公开的条件判断哪侧占优，分别覆盖正确和错误反馈。
+ if(mode.startsWith('predict')){
+   await click('.labQuick')
+   await wait(650)
+   await click('.compareToggle')
+   await click('.predictStart')
+   check(!get('.timeline')&&!get('.winner')&&d.querySelectorAll('.guess').length===2,'预测前隐藏时间轴和结果')
+   const order=el=>{
+     const text=el.textContent
+     return +text.match(/(-?\d+)°C/)[1]*10+(text.includes('门架')||text.includes('日晒')?1:text.includes('抽屉')?-1:0)
+   }
+   const [a,b]=[...d.querySelectorAll('.pairLabels span')].map(order)
+   const correct=mode!=='predictMobile'
+   const index=(a<b)===correct?0:1
+   const name=get('.predictQuestion strong').textContent
+   await wait(1000)
+   get('.guesses').querySelectorAll('button')[index].click()
+   await wait(700)
+   check(get('progress').value>0&&!get('.winner')&&!get('.guess'),'选择后先模拟，锁定选项')
+   await wait(3900)
+   check(get('.winner')&&get(correct?'.verdict .cheer':'.verdict .oops'),'揭晓与表情一致')
+   check(get('.predictHead span').textContent.includes(correct?'1':'0'),'答对计分')
+   if(mode==='predictReplay'){
+     await click('.predictActions button')
+     await wait(4400)
+     check(get('.predictHead span').textContent.includes('1'),'回放不重复计分')
+     await click('.predictActions button:last-child')
+     check(get('.predictQuestion strong').textContent!==name&&get('.guess'),'换题并清除结果')
+     await click('.guess')
+     await click('.predictHead button')
+     check(get('.comparing .timeline')&&!get('.predictTime'),'退出后恢复双组实验')
+   }
+   return
+ }
+ if(mode.startsWith('compare')){
+   const input=async(label,value)=>{
+     const el=get('[aria-label="'+label+'"]')
+     Object.getOwnPropertyDescriptor(windowOfPage.HTMLInputElement.prototype,'value').set.call(el,value)
+     el.dispatchEvent(new windowOfPage.Event('input',{bubbles:true}))
+     await wait(80)
+   }
+   await click('.labQuick')
+   await wait(700)
+   await click('.compareToggle')
+   check(d.querySelectorAll('.timeline').length===1&&d.querySelectorAll('.conditions').length===2,'一条时间轴，两套条件')
+   await input('存放时间',7)
+   await input('左侧实验温度',2)
+   await click('.pairControls>div:first-child .positions button:nth-child(2)')
+   await input('右侧实验温度',9)
+   check(get('[aria-label="左侧实验温度"]').value==='2'&&get('.labLesson b').textContent.includes('右侧'),'两侧独立，右侧变化更快')
+   await click('.compareToggle')
+   check(get('.timeline input').value==='7'&&get('.climate input').value==='2','单组恢复左侧条件和时间')
+   await click('.compareToggle')
+   check(get('[aria-label="右侧实验温度"]').value==='9','重新对比保留右侧设置')
+   if(mode.includes('Frozen')){
+     const select=get('.labSubject select')
+     select.value='10'
+     select.dispatchEvent(new windowOfPage.Event('change',{bubbles:true}))
+     await wait(600)
+     check(get('.comparing')&&get('.timeline input').max==='90','切换食材后保留对比模式并更新温区')
+     await input('存放时间',62)
+   }
+   return
+ }
+ if(mode==='time'){
+   await click('.labQuick')
+   await wait(850)
+   check(get('.labSubject select').options.length===groceries.length,'时间实验覆盖全图鉴')
+   await click('.positions button:last-child')
+   check(get('.positions button:last-child').getAttribute('aria-pressed')==='true','切换门架')
+   await click('.timeline button')
+   await wait(700)
+   await click('.timeline button')
+   const value=get('.timeline input').value
+   await wait(250)
+   check(+value>0&&get('.timeline input').value===value,'播放后暂停')
+   await click('.timeline button:last-child')
+   check(+get('.timeline input').value===0,'时间归零')
+   await click('.labBack')
+   check(!!get('.labStart'),'恢复食材详情')
+   await click('.viewer .close')
+   await wait(600)
+   check(!get('.viewer')&&get('canvas')===canvas,'收起实验并保留冰箱')
+   return
+ }
+ if(mode==='panel'||mode==='compact'){
+   await click('nav .soundToggle')
+   check(get('.mixPanel').matches(':popover-open'),'打开声音面板')
+   await slider('music',32)
+   await slider('effects',68)
+   if(mode==='compact')await click('.effects button')
+   return
+ }
+ // 检查展台、键盘旋转及收回后主画布的保留。
+ // 展台手势与老化进度独立，放大后切换双组不丢倍率。
+ if(mode==='catalog'){
+   await click('nav button:nth-child(2)')
+   const grid=get('.catalogItems')
+   const changed=new MutationObserver(events=>{mutations+=events.length})
+   let mutations=0
+   changed.observe(grid,{childList:true,subtree:true})
+   for(let step=1;step<=15;step++){
+     grid.scrollTop=step*grid.scrollHeight/15
+     await wait(25)
+   }
+   changed.disconnect()
+   check(!mutations&&grid.querySelectorAll('.foodSprite').length===groceries.length,'滚动期间缩略图节点保持稳定')
+   grid.scrollTop=0
+   await click('.cardFavorite')
+   check(!get('.viewer')&&get('.cardFavorite').getAttribute('aria-pressed')==='true','卡片可独立收藏')
+   await click('.foodCard')
+   await wait(650)
+   check(get('.detailFavorite').getAttribute('aria-pressed')==='true','展台与图鉴收藏同步')
+   await click('.viewer .close')
+   await wait(400)
+   await click('.catalogShelves button:last-child')
+   check(get('.foodCard').dataset.id==='0','最近浏览首条为刚查看的食材')
+   await click('.cardFavorite')
+   return
+ }
+ if(mode.startsWith('inspect')){
+   await click('nav button:nth-child(2)')
+   const name=mode.includes('Leaf')?'生菜':'草莓'
+   const id=groceries.findIndex(g=>g.name===name)
+   d.querySelectorAll('.list')[id].click()
+   await wait(980)
+   const control=label=>click('.spinTip [aria-label="'+label+'"]')
+   const dial=()=>get('.spinTip output').textContent
+   check(dial()==='100%','默认倍率')
+   await control('放大食材')
+   check(dial()==='120%','放大倍率反馈')
+   await control('自动旋转')
+   check(get('.autoTurn').getAttribute('aria-pressed')==='true','开启自动旋转')
+   await wait(410)
+   await control('复位食材')
+   check(dial()==='100%'&&get('.autoTurn').getAttribute('aria-pressed')==='false','复位后关闭自转')
+   if(mode.includes('Viewer'))return
+   await click('.labStart')
+   const move=async(label,v)=>{
+     const input=get('[aria-label="'+label+'"]')
+     Object.getOwnPropertyDescriptor(windowOfPage.HTMLInputElement.prototype,'value').set.call(input,v)
+     input.dispatchEvent(new windowOfPage.Event('input',{bubbles:true}))
+     await wait(110)
+   }
+   await move('实验温度',9)
+   await move('存放时间',14)
+   check(get('.mood').classList.contains('tone3'),'后期变质')
+   if(mode.includes('Single'))return
+   await click('[aria-label="时间归零"]')
+   check(get('.mood').classList.contains('tone0'),'回到新鲜状态')
+   await click('.compareToggle')
+   await move('左侧实验温度',1)
+   await move('右侧实验温度',10)
+   await move('存放时间',10)
+   await control('放大食材')
+   check(dial()==='120%'&&get('.pairLabels>div:last-child .tone3'),'双组独立变化与同步缩放')
+   return
+ }
+ if(mode.startsWith('viewer')){
+   await click('nav button:nth-child(2)')
+   await click('.list')
+   await wait(750)
+   check(get('.viewer[open] .spin canvas'),'食材展台已展开')
+   get('.spin').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+   if(mode==='viewerReturn'){
+     await click('.viewer .close')
+     await wait(500)
+     check(!get('.viewer')&&get('canvas')===canvas,'收起展台并保留冰箱')
+   }
+   return
+ }
+ if(mode==='sound'){
+   // 只对测试 iframe 统计实际提交到 Web Audio 的音源。
+   const proto=frame.contentWindow.AudioBufferSourceNode.prototype,original=proto.start
+   let loops=0,voices=0
+   proto.start=function(...args){
+     if(this.loop)loops++;else voices++
+     console.info('[测试音频]',this.loop?'循环':'效果',this.buffer.duration,this.playbackRate.value)
+     return original.apply(this,args)
+   }
+   await click('.calls button')
+   await click('.switch button')
+   await click('nav button:nth-child(2)')
+   await click('.list')
+   await click('.viewer .close')
+   await wait(850)
+ const {groceries}=await import('/src/challengeRules.ts')
+ const answer=groceries.map(f=>f.allowed[0])
+ if(mode.startsWith('stock')){
+   check(d.querySelectorAll('.homeCrate img').length===3,'首页小菜筐')
+   if(mode.includes('Cycle')){
+     const before=[...d.querySelectorAll('.homeCrate img')].map(img=>img.alt)
+     const now=windowOfPage.Date.now
+     windowOfPage.Date.now=()=>now()+300001
+     d.dispatchEvent(new windowOfPage.Event('visibilitychange'))
+     await wait(400)
+     check([...d.querySelectorAll('.homeCrate img')].every(img=>!before.includes(img.alt)),'模拟五分钟后补货')
+     windowOfPage.Date.now=now
+     return
+   }
+   if(mode.includes('Shelf')){await click('.calls button');return}
+   if(mode.includes('Guide')){await click('.homeCrate>button');return}
+   if(!mode.includes('Room'))return
+   await click('[aria-label="温度设置"]')
+   await click('[aria-label="室温升温"]')
+   await click('[aria-label="关闭温控"]')
+   await click('.homeCrate .crate button');await wait(650)
+   await click('.labStart')
+   check(get('.climate input').value==='23','继承菜筐室温')
+   await click('.compareToggle')
+   check(get('.pairControls').textContent.includes('日晒菜筐'),'室温双组实验')
+   if(mode.includes('Quiz')){
+     await click('.predictStart')
+     check(get('.pairLabels').textContent.includes('室温'),'室温预测挑战')
+     await click('.guess')
+   }
+   return
+ }
+   await click('nav .soundToggle')
+   await click('.mixPanel .effects button')
+   check(get('.mixPanel .music button').getAttribute('aria-pressed')==='false','单独静音音效')
+   await click('.mixTitle button')
+   const before=voices
+   await click('.switch button')
+   check(before===voices,'静音期间无音效')
+   await click('nav .soundToggle')
+   await click('.mixPanel .effects button')
+   await click('.mixTitle button')
+   await wait(1200)
+   window.audioResult=()=>check(loops===1&&voices>65,'全程仅一条配乐且触发交互音效 '+loops+' / '+voices)
+ }
+ if(mode==='mute'){
+   await click('nav .soundToggle')
+   await slider('music',34)
+   await slider('effects',82)
+   await click('.music button')
+   frame.onload=async()=>{
+     await wait(700)
+     const restored=frame.contentDocument
+     restored.querySelector('nav .soundToggle').click()
+     await wait(80)
+     check(restored.querySelector('.music input').value==='34'&&restored.querySelector('.effects input').value==='82','两路音量恢复')
+     check(restored.querySelector('.music button').getAttribute('aria-pressed')==='true'&&restored.querySelector('.effects button').getAttribute('aria-pressed')==='false','刷新后静音偏好保留')
+   }
+   frame.contentWindow.location.reload()
+   return
+ }
+ await click('.play')
+ await wait(500)
+ check(d.querySelectorAll('.levelCard').length===4,'四张关卡卡片')
+ if(mode==='map'||mode==='mobile')return
+ if(mode.startsWith('spot')){
+   const load=()=>JSON.parse(frame.contentWindow.localStorage.getItem('fridge-lab:challenge:v1'))
+   await click('.spotEntry');await wait(1200)
+   await click('.gameTop .audioGroup button:last-child')
+   check(d.querySelectorAll('[data-spot]').length===8,'8 件可选食材')
+   const answers=groceries.map(f=>f.allowed.join(''))
+   const faulty=load().spot.items.filter(p=>!answers[p.id].includes(p.z+''))
+   const obj=p=>get('[data-spot="'+p.id+'"]')
+   check(faulty.length===3,'错位食材数')
+   await click('.spotInstructions button')
+   check(!!get('.clue'),'找茬提示')
+   check(get('.spotSide .spotCrate').getBoundingClientRect().width>260,'大菜筐独立显示')
+   if(mode==='spotMobile'||mode==='spotHint')return
+   const wrong=faulty[0]
+   drag(obj(wrong),[0,1,2,3,4,5].find(z=>wrong.z!==z&&!answers[wrong.id].includes(z+'')))
+   await wait(120)
+   check(get('.buddy.oops'),'答错表情')
+   check(get('.retry')&&load().spot.errors===1,'错误回弹与计分')
+   for(const [i,p] of faulty.entries()){
+     drag(obj(p),+answers[p.id][0])
+     await wait(160)
+     check(get('.buddy.cheer'),'答对表情')
+     check(d.querySelectorAll('.solved').length===i+1,'找茬纠正 '+(i+1))
+     if(i===0){
+       await click('.gameTop button');await click('.spotEntry');await wait(700)
+       check(get('.solved')&&load().spot.errors===1,'返回选关再续玩')
+       if(mode==='spotPlay')return
+     }
+   }
+   check(get('.won')&&load().spotBest>=2&&!load().spot,'找茬结算和独立存档')
+   await wait(1600)
+   check(get('.spotBurst')&&d.querySelectorAll('.doorControls [aria-pressed="false"]').length===2,'胜利后关门与彩星')
+   await click('.resultButtons button')
+   await wait(650)
+   check(!get('.spotBurst')&&d.querySelectorAll('[data-spot]').length===8,'再来一局恢复开门和拖动')
+   return
+ }
+ await click('.levelCard')
+ await wait(800)
+ check(get('canvas')===canvas&&d.querySelectorAll('[data-zone]').length===7,'保留画布并打开上下门')
+ if(mode==='motion')return
+ if(get('.tile:disabled'))await click('.gameTop .audioGroup button:last-child')
+ if(mode==='resume'){
+   const el=get('.tile'),id=+el.dataset.food
+   const z=answer[id]
+   drag(el,z===4||z===5?0:4);await wait(80);drag(el,z);await wait(100)
+   frame.onload=async()=>{
+     const restored=frame.contentDocument
+     await wait(600)
+     restored.querySelector('.levelCard').click()
+     await wait(720)
+     check(restored.querySelector('.tile:disabled')?.dataset.food===String(id),'刷新后恢复已放物品')
+     check(restored.querySelector('.basketTitle small').textContent.includes('1'),'刷新后恢复失误次数')
+   }
+   frame.contentWindow.location.reload()
+   return
+ }
+ await click('.doorControls button')
+ check(!get('[data-zone="0"]')&&get('[data-zone="4"]'),'关闭上门不影响下门')
+ if(mode==='closed')return
+ await click('.shutDoor')
+
+ const seen=new Set()
+ for(let i=0;i<4;i++){
+   const tiles=[...d.querySelectorAll('.tile')]
+   check(tiles.length===[4,5,6,8][i],'关卡 '+(i+1))
+   check(get('.spotSide .spotCrate')?.clientWidth>260,'放置挑战使用独立大菜筐')
+   if((mode==='phone'||mode.startsWith('crate'))&&i===0){
+     const room=tiles.find(t=>answer[+t.dataset.food]===6)
+     room.click();await wait(150)
+     check(get('.spotCrate.recommended')&&parseFloat(windowOfPage.getComputedStyle(get('.guide b span')).fontSize)>=21,'首关提示菜筐并放大食材名称')
+     return
+   }
+   for(const [j,el] of tiles.entries()){
+     const id=Number(el.dataset.food);seen.add(id)
+     if(i===3&&j===5&&mode==='play')return
+     if(i===0&&j===0){
+       drag(el,answer[id]===4||answer[id]===5?0:4);await wait(70)
+       check(!!get('.retry'),'答错后可重试')
+     }
+     drag(el,answer[id]);await wait(85)
+   }
+   check(!!get('.won'),'完成本关')
+   check(d.querySelectorAll('.won .gold').length===(i===0?2:3),'评星正确')
+   // 验证放置挑战与找茬共用双门收尾，下一关恢复可放置状态。
+   if(mode==='score'||mode==='final'){
+     await wait(1650)
+     check(get('.spotBurst')&&d.querySelectorAll('.doorControls [aria-pressed="false"]').length===2,'放置成功关门和彩星')
+     if(mode==='score')return
+   }
+   if(i!==3){
+     await click('.won button')
+     check(!get('.spotBurst')&&d.querySelectorAll('[data-zone]').length===7,'下一关恢复全部放置区域')
+   }
+ }
+ check([...seen].some(id=>answer[id]===6),'出现室温食材')
+ await wait(mode==='final'?2400:3800)
+ check(!!get('.finale[open]'),'全屏庆典')
+ // 检查展台、键盘旋转及收回后主画布的保留。
+ if(mode.startsWith('viewer')){
+   await click('nav button:nth-child(2)')
+   await click('.list')
+   await wait(750)
+   check(get('.viewer[open] .spin canvas'),'食材展台已展开')
+   get('.spin').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+   if(mode==='viewerReturn'){
+     await click('.viewer .close')
+     await wait(500)
+     check(!get('.viewer')&&get('canvas')===canvas,'收起展台并保留冰箱')
+   }
+   return
+ }
+ if(mode==='sound'){
+   await wait(2300)
+   window.audioResult()
+   await click('.finale .soundToggle')
+   await click('.finale .effects button')
+   await click('.finale .music button')
+   check(get('.gameTop .soundToggle').dataset.silent==='true','庆典和挑战共用声音偏好')
+ }
+ if(mode==='final')return
+ await click('.grandPrize button')
+ check(d.querySelectorAll('.levelCard .gold').length===11,'总成绩保留')
+ if(mode==='saved')return
+ if(mode==='exit'){
+   await click('.mapNav button')
+   check(canvas===get('canvas')&&get('.calls'),'恢复首页')
+ }
+}
+</script>

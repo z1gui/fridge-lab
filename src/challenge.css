@@ -1,0 +1,126 @@
+/* 挑战入口和正视冰箱保持与探索页相同的蓝白配色 */
+nav .play,.won button{background:#ffe36b;color:#573b15;border-color:#fff4a8;box-shadow:0 4px 0 #edac38;font-weight:750}
+nav .play:hover,.won button:hover{background:#ffec8f;color:#654317;transform:translateY(-2px)}
+.challenge{display:flex;flex-direction:column;user-select:none;overflow:auto;min-height:530px}
+.gameTop,.gameTop button,.basketTitle,.guide b,.progress,.gameLayout,.won{display:flex;align-items:center}
+.gameTop{margin:clamp(16px,3.4vh,40px) 4vw 0;justify-content:space-between;color:white}
+.gameTop h2{font-size:clamp(21px,2.2vw,36px);margin:0;letter-spacing:.05em;text-shadow:0 3px #2865c660}
+.gameTop button{background:#fff;color:#2256a2;padding:12px 20px;font-size:14px}
+.gameTop svg,.guide svg{width:18px;height:18px}
+.gameLayout{justify-content:center;gap:clamp(18px,4vw,94px);flex:1;padding:12px 3vw 3vh}
+.cabinet{position:relative;width:min(55vw,88dvh);aspect-ratio:6.96/6.44;flex:none}
+.cabinet canvas{pointer-events:none}
+.target{position:absolute;border-radius:14px;border:2px dashed transparent;padding:0;transition:background .16s,border .16s;touch-action:manipulation}
+.target span{position:absolute;top:5px;left:5px;line-height:1;border-radius:20px;background:#fffffff2;color:#245191;box-shadow:0 2px 5px #0c326320;font-size:clamp(11px,1vw,16px);padding:6px 10px;pointer-events:none;white-space:nowrap}
+.target.aim{border-color:#2684e2aa;background:#e9f9ff20}
+.target.over,.target.aim:hover,.target.aim:focus-visible{background:#5bb9ff54;border-color:#137af9;box-shadow:inset 0 0 20px #4790ed70}
+.target.hit{border:2px solid #32bf84;background:#57efad1a}
+.target.wrong{border-color:#fa734e;background:#ff996631}
+.target b{background:#26ae7b;color:white;border-radius:22px;font-size:18px;padding:7px 15px;pointer-events:none;animation:reward .9s both;white-space:nowrap}
+.target.wrong b{background:#f37b43;animation:shake .8s both}
+.basket{width:clamp(338px,31vw,495px);background:#ffffffee;box-shadow:0 22px 52px #2465a72b,inset 0 -6px #dbedff;border:2px solid white;padding:clamp(16px,2vw,34px);border-radius:32px;color:#183d79}
+.basketTitle{font-size:clamp(20px,1.7vw,30px);font-weight:800;gap:10px}
+.basketTitle svg{width:1.2em;height:1.2em;color:#146adb}
+.basketTitle span{font-size:16px;color:#186de3;margin-left:auto;font-variant-numeric:tabular-nums}
+.progress{gap:6px;margin:15px 0 22px}
+.progress i{height:8px;flex:1;background:#deedfc;border-radius:12px}
+.progress .filled{background:#36ce94;animation:pop .36s}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#eaf4ff;border:2px solid #d6eaff;border-radius:18px;flex-direction:column;gap:5px;position:relative;padding:9px 0 11px;font-size:clamp(13px,1vw,16px);cursor:grab;touch-action:none;white-space:nowrap}
+.tile img{width:82%;height:clamp(52px,9.5vh,105px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 3px #18569921)}
+.tile[aria-pressed=true],.tile:hover:not(:disabled){border-color:#348afe;background:white;box-shadow:0 5px 12px #3087df22}
+.tile:disabled{opacity:.6;cursor:default;background:#ddfaef;border-color:#95e7cd}
+.tile:disabled img{opacity:.34}
+.tile svg{position:absolute;background:#079364;color:white;border-radius:50%;padding:4px;animation:pop .4s}
+.carry{position:fixed;width:94px;height:94px;transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none;filter:drop-shadow(0 12px 7px #19499154);z-index:8}
+.guide{background:#eaf3ff;border-radius:18px;margin-top:20px;padding:15px;line-height:1.65;font-size:14px;min-height:122px}
+.guide b{font-size:16px;gap:7px;margin-bottom:4px}
+.guide.correct{background:#ddf8ed;color:#086a4b}
+.guide.retry{background:#fff0de;color:#903b13}
+.guide>div{animation:pop .32s}
+.won{flex-direction:column;padding:8px;text-align:center;animation:pop .45s}
+.won svg{color:#ef9c00;fill:#ffdb4c;width:70px;height:70px}
+.won h2{margin:8px 0 0}.won p{margin:8px 0 18px}.won button{padding:10px 24px}
+@keyframes pop{0%{transform:scale(.85)}70%{transform:scale(1.055)}}
+@keyframes reward{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.2);opacity:1}100%{transform:translateY(-35px);opacity:0}}
+@keyframes shake{0%,30%{transform:translateX(-9px)}15%,45%{transform:translateX(9px)}60%{transform:none;opacity:1}100%{opacity:0}}
+@media(max-width:1020px) and (min-width:741px){.inside .switch{top:12%}.cabinet{width:min(49vw,80dvh)}.gameLayout{gap:2vw}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ nav .play{width:auto;padding:0 9px}nav button:nth-child(2){width:auto;padding:0 8px}
+ .gameTop{margin:12px 3vw 0}.gameTop h2{font-size:18px}.gameTop button{font-size:12px;padding:9px;gap:4px}.gameTop button svg{width:14px}
+ .gameLayout{flex-direction:column;gap:6px;padding:6px 0 14px}
+ .cabinet{width:min(98vw,55dvh);min-width:284px}
+ .target{border-radius:8px}.target span{top:1px;left:1px;padding:4px 6px;font-size:10px}
+ .target b{font-size:13px}
+ .basket{width:min(94%,520px);padding:12px;border-radius:20px}
+ .basketTitle{font-size:16px}.basketTitle span{font-size:13px}.progress{margin:7px 0}.progress i{height:5px}
+ .tiles{gap:5px}.tile{font-size:12px;padding:4px;gap:3px;border-radius:11px}
+ .tile img{height:clamp(32px,5.1dvh,48px)}
+ .guide{padding:9px 12px;font-size:13px;min-height:86px;margin-top:7px;line-height:1.45}
+ .guide b{font-size:14px;margin-bottom:2px}.carry{width:70px;height:70px}
+ .won svg{width:42px;height:42px}.won h2{font-size:19px}.won p{font-size:14px;margin:6px}
+}
+@media(max-width:450px){.brand{font-size:0;gap:0}.inside .switch{top:9%}}
+@media(max-width:370px){.gameTop button svg{display:none}.gameTop h2{font-size:16px}}
+/* 切换视角时保留 WebGL 画布，挑战界面在上方淡入。 */
+.inGame>header,.inGame .stage{pointer-events:none}
+.inGame>header{visibility:hidden;opacity:0}
+.inGame .challenge{position:absolute;inset:0;min-height:0;overflow:auto}
+.boardWrap{display:grid;justify-items:center;gap:6px}
+.gameTop,.basket,.doorControls{animation:enterGame .54s both}
+@keyframes enterGame{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cabinet{width:min(54vw,82dvh)}
+.doorControls{display:flex;background:#ffffffed;box-shadow:0 8px 25px #2265ac22;padding:5px;gap:4px;border-radius:40px}
+.doorControls button{font-size:14px;padding:9px 19px;color:#1460bc}
+.doorControls button[aria-pressed=true]{background:#2176ec;color:white}
+.shutDoor{position:absolute;color:#145abb;width:44%;left:4%;background:none;font-size:0}
+.shutDoor:hover{background:#effaff20}
+.door0{top:4%;height:60%}.door1{top:66%;height:29%}
+.shutDoor:has(+.shutDoor),.shutDoor+.shutDoor{left:28%}
+.levelTitle{font-size:clamp(17px,1.45vw,25px);font-weight:800;display:flex;align-items:center;gap:10px;border-bottom:1px solid #d9e9fc;margin-bottom:15px;padding-bottom:15px}
+.levelTitle span{font-size:13px;border-radius:20px;padding:6px 11px;background:#ffdf68;color:#704700}
+.level0 .tiles{grid-template-columns:repeat(2,1fr)}
+.level3 .tiles{grid-template-columns:repeat(4,1fr);gap:7px}
+.level3 .tile{font-size:13px}
+.target.recommended{border:2px solid #10bc88;box-shadow:inset 0 0 32px #2cde9a80;background:#97ffca40}
+.target.recommended span{background:#087952;color:white}
+.target.recommended.over{background:#7af7b49c}
+.target span{transition:opacity .3s .4s;animation:labelsIn .8s both}
+@keyframes labelsIn{0%,60%{opacity:0}100%{opacity:1}}
+@media(max-width:1020px) and (min-width:741px){.cabinet{width:min(47vw,77dvh)}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ .gameLayout{justify-content:flex-start}
+ .cabinet{width:min(96vw,49dvh)}
+ .doorControls{padding:3px}.doorControls button{padding:6px 14px;font-size:12px}
+ .boardWrap{gap:0}
+ .levelTitle{font-size:15px;margin:0;padding:0;border:none}.levelTitle span{padding:4px 8px;font-size:11px}
+ .basketTitle{position:absolute;right:14px;top:16px;font-size:0}.basketTitle svg{display:none}
+ .basket{position:relative}
+ .level3 .tile{font-size:11px}.level3 .tiles{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){.challenge *{animation:none!important}.target b{display:none}}
+/* 门翻开后，小脸停靠在箱体上沿，鼠标事件穿透至放置区域。 */
+.buddy{position:absolute;left:27%;top:3%;transform:translate(-50%,-62%);width:clamp(64px,15%,110px);padding:4px 8px;background:#fff7db;border:3px solid white;border-radius:40px;box-shadow:0 4px 0 #6b9ddc;z-index:2;pointer-events:none}
+.buddy.cheer{animation:cheer .65s ease-out}
+.buddy.oops{animation:oops .48s ease-out}
+@keyframes cheer{35%{translate:0 -10px;scale:1.12;rotate:-8deg}70%{rotate:6deg}}
+@keyframes oops{20%,60%{translate:-6px;rotate:-6deg}40%,80%{translate:6px;rotate:6deg}}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ .gameLayout{padding-top:26px}
+}
+/* 大菜筐下方保留两排购物篮；长食材名可换行，避免将整列撑宽。 */
+.placementPanel .tile{min-width:0;white-space:normal;font-weight:700;padding:5px 2px;gap:3px;font-size:15px}
+.placementPanel .tile span{line-height:1.2;text-wrap:balance}
+.placementPanel .tile img{height:clamp(42px,7.5dvh,85px)}
+.placementPanel .levelTitle{padding-bottom:9px;margin-bottom:9px}
+.placementPanel .progress{margin:10px 0 12px}
+.placementPanel .guide{margin-top:12px;min-height:108px;padding:12px}
+.placementPanel.level3 .tile{font-size:14px}
+@media(max-width:740px),(max-aspect-ratio:4/5){
+ .placementPanel .levelTitle{padding:0;margin:0}
+ .placementPanel .tile,.placementPanel.level3 .tile{font-size:13px;padding:3px 1px}
+ .placementPanel .tile img{height:clamp(28px,4.2dvh,44px)}
+ .placementPanel .progress{margin:7px 0}
+ .placementPanel .guide{min-height:78px;margin-top:7px;padding:8px 10px}
+ .gameLayout:has(.placementPanel) .cabinet{width:min(96vw,39dvh)}
+}

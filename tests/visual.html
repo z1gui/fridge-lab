@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>iframe{border:none;width:100vw;height:100vh}body{margin:0}</style><iframe src="/dist/fridge-lab.html"></iframe>
+<script>
+if(location.hash==='#phone')document.querySelector('iframe').style.width='390px'
+// 快照按 URL 参数分别测试两个独立温区
+const frame=document.querySelector('iframe')
+frame.onload=()=>{
+ const d=frame.contentDocument,zone=location.search.slice(1)
+ setTimeout(()=>{
+  const controls=d.querySelectorAll('.calls button')
+  console.info('[测试] 入口数量',controls.length)
+  if(zone==='0'||zone==='1')controls[Number(zone)].click()
+ },300)
+}
+</script>

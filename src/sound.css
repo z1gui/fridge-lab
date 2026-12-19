@@ -1,0 +1,58 @@
+/* 全站共用音频开关。庆典使用原生模态窗口，按钮必须位于窗口内部。 */
+.audioGroup{display:flex;align-items:center;gap:10px}
+button.soundToggle,.gameTop button.soundToggle,.mapNav button.soundToggle{
+  border-radius:50%;background:#fff;color:#165dc5;min-width:42px;width:42px;height:42px;
+  padding:0;box-shadow:0 4px 0 #296ed53b;display:grid;place-items:center;border:1px solid white
+}
+button.soundToggle[data-silent=true]{background:#e4effb;color:#4d6589}
+button.soundToggle:hover{background:#fff6bd;color:#154da6;transform:translateY(-1px)}
+button.soundToggle:focus-visible{outline:3px solid #fbcd35;outline-offset:3px}
+.finale .soundToggle{position:absolute;right:4%;top:4%;z-index:4}
+@media(min-width:1031px) and (max-width:1170px){.inside .switch{top:12%}}
+@media(max-width:740px){
+ .audioGroup{gap:5px}
+ button.soundToggle,.gameTop button.soundToggle,.mapNav button.soundToggle{width:34px;height:34px;min-width:34px}
+ .gameTop .audioGroup button svg{display:block}
+ .gameTop .soundToggle svg{width:17px;height:17px}
+ .gameTop h2{font-size:16px}
+}
+@media(max-width:505px){header .brand{font-size:0;gap:0}}
+@media(max-width:396px){
+ nav button[aria-label="操作说明"]{width:30px}
+ nav .play,nav button:nth-child(2){padding:0 6px;gap:2px}
+ .gameTop .audioGroup button:last-child svg{display:none}
+ .gameTop h2{font-size:14px}
+}
+@media(max-width:355px){
+ nav .play svg,nav button:nth-child(2) svg{display:none}
+ .gameTop button{font-size:11px;padding:8px 6px}
+ .gameTop h2{font-size:13px}
+}
+/* 原生顶层弹窗避开 3D 画布、导航和庆典的堆叠上下文。 */
+button.soundToggle[aria-expanded=true]{background:#ffe36b;color:#174c92}
+.mixPanel{
+  position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 20px));
+  max-height:calc(100dvh - 110px);overflow:auto;padding:18px 20px 22px;
+  background:#fff;color:#183d79;border:2px solid white;border-radius:26px;
+  box-shadow:0 5px 0 #c7e6ff,0 18px 42px #1943793b;
+  font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;
+  transform-origin:90% 0;animation:mixIn .22s cubic-bezier(.3,1.35,.55,1)
+}
+.mixTitle,.mixChannel label,.mixChannel>div{display:flex;align-items:center;gap:10px}
+.mixTitle{justify-content:space-between;font-weight:800;font-size:19px;margin-bottom:14px}
+.mixPanel button{flex:none;border-radius:50%;padding:0;width:36px;height:36px;color:#215dae;background:#e9f3ff}
+.mixTitle button{width:30px;height:30px}
+.mixChannel{--hue:#2477ee;--tint:#e9f3ff}
+.mixChannel.effects{--hue:#008a74;--tint:#dbf8ed;border-top:1px solid #d9eafa;margin-top:15px;padding-top:15px}
+.mixChannel label{font-size:15px;font-weight:700;margin:0 0 7px;gap:7px}
+.mixChannel svg{width:19px;height:19px;color:var(--hue)}
+.mixChannel output{font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums;color:var(--hue)}
+.mixChannel button{background:var(--tint)}
+.mixChannel[data-quiet=true]{--hue:#647993;--tint:#edf2f8}
+.mixPanel button:hover{background:#fff0ae}
+.mixPanel input{flex:1;appearance:none;min-width:0;cursor:pointer;margin:0 4px;height:34px;touch-action:pan-y;background:linear-gradient(to right,var(--hue) var(--fill),#e1ecf9 var(--fill)) center/100% 8px no-repeat}
+.mixPanel input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:var(--hue);border:3px solid white;box-shadow:0 1px 5px #123f8266}
+.mixPanel input::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--hue);border:3px solid white;box-shadow:0 1px 5px #123f8266}
+.mixPanel :focus-visible{outline:2px solid #f7b327;outline-offset:3px;border-radius:14px}
+.mixPanel small{display:block;color:#99450e;margin-top:12px}
+@keyframes mixIn{from{opacity:0;transform:scale(.9) translateY(-8px)}to{opacity:1;transform:none}}

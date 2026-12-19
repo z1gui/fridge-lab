@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冰箱使用指南 · 食材模型预览</title>
+<style>nav{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 0;flex-wrap:wrap}
+a{color:#245998;text-decoration:none;border-radius:20px;background:white;padding:5px 14px}
+a[aria-current=true]{background:#307ff4;color:white}
+@media(max-width:980px){body{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important}img{max-width:100%}}
+body{margin:0;background:#dfedff;display:grid;grid-template-columns:repeat(4,1fr);font: bold 16px system-ui;text-align:center;color:#254775}section{margin:6px;background:white;border-radius:24px;padding-bottom:8px}img{display:block;margin:auto}</style>
+<script type="module">
+// 对照四个角度，复用图鉴模型和时间实验室材质，检查食材批量绘制与倒放。
+import * as T from 'three'
+import {build,prepareFood} from '/src/model'
+import {foods} from '/src/foods'
+import {profiles,finishFor} from '/src/agingProfiles'
+import {ageModel} from '/src/timeModel'
+const opts=new URLSearchParams(location.search)
+// 固定 17 个货架位和 3 个室温位，比较相同初始库存下的构建成本。
+const start=performance.now()
+const {foods:objects}=build()
+if(opts.has('bench')){
+ const ids=[17,31,42,56,88,112,73,92,120,130,124,98,105,99,102,108,126,147,165,197]
+ const visible=ids.map(i=>prepareFood(objects[i]))
+ const elapsed=performance.now()-start
+ let meshes=0,draws=0,triangles=0
+ objects.forEach(o=>o.traverse(m=>{if(m.isMesh)meshes++}))
+ visible.forEach(o=>o.traverse(m=>{if(m.isMesh&&m.material.visible){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3}}))
+ console.info('[验收] 固定库存',JSON.stringify({elapsed,meshes,draws,triangles}))
+}
+const page=Number(opts.get('page'))
+if(page){
+ document.body.style.gridTemplateColumns='repeat(8,minmax(0,1fr))'
+ const nav=document.createElement('nav')
+ nav.textContent='食材模型 · '+foods.length+' 种'
+ for(let i=1;i<=Math.ceil(foods.length/40);i++){
+   const link=document.createElement('a')
+   link.href='?page='+i+(opts.has('age')?'&age='+Number(opts.get('age')):'');link.textContent=(1+(i-1)*40)+' – '+Math.min(i*40,foods.length)
+   link.setAttribute('aria-current',String(i===page))
+   nav.append(link)
+ }
+ document.body.append(nav)
+}
+const gl=new T.WebGLRenderer({antialias:true,alpha:true})
+gl.setSize(page?136:292,page?114:238)
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-1.227,1.227,1,-1,.01,20)
+const light=(x,y,z,p)=>{const l=new T.DirectionalLight(0xfff6ee,p);l.position.set(x,y,z);scene.add(l)}
+scene.add(new T.HemisphereLight(0xffffff,0xc4d9ff,1.65))
+light(-4,5,4,2.25);light(3,2,-3,1.5)
+const names=page?foods.slice((page-1)*40,page*40).map(row=>row[0]):(opts.get('list')||'草莓 成熟番茄 西兰花 生菜 胡萝卜 未熟香蕉 葡萄 冻牛排 鲜虾 鲜鲈鱼 速冻水饺 鲜玉米').split(' ')
+// 模型更新后打开 ?atlas 可重新导出 src/textures/catalog.webp，编号从左到右每行 10 格。
+const atlas=opts.has('atlas')?document.createElement('canvas'):null
+const tile=132
+if(atlas){
+ atlas.width=10*tile;atlas.height=Math.ceil(foods.length/10)*tile
+ gl.setSize(tile,tile);cam.left=-1;cam.right=1
+}
+const stages=opts.has('aging')
+for(const name of opts.has('bench')?[]:atlas?foods.map(f=>f[0]):stages?['草莓','生菜','速冻水饺']:names){
+ const id=foods.findIndex(row=>row[0]===name),source=prepareFood(objects[id])
+ const count=source.children.length
+ if(prepareFood(source).children.length!==count||count<3)throw Error('重复生成或缺少模型 '+name)
+ const o=source.clone()
+ o.visible=true;o.position.setScalar(0);o.scale.setScalar(1);o.rotation.set(.32,Number(opts.get('turn')||-.26),0)
+ o.children[0].visible=false
+ if(atlas)o.rotation.y=.25
+ const model=ageModel(o,id)
+ model.apply(0)
+ scene.add(o);o.updateMatrixWorld()
+ const box=new T.Box3()
+ o.traverseVisible(m=>{if(m.isMesh&&m.material.visible)box.expandByObject(m,true)})
+ const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3())
+ if(!size.toArray().every(n=>Number.isFinite(n)&&n>0))throw Error('模型尺寸异常 '+name)
+ cam.position.copy(center);cam.position.z+=5;cam.zoom=(stages?1.46:1.7)/Math.max(size.x/1.227,size.y);cam.updateProjectionMatrix()
+ if(atlas){
+   cam.zoom=1.76/Math.max(size.x,size.y);cam.updateProjectionMatrix()
+   gl.render(scene,cam)
+   const ctx=atlas.getContext('2d')
+   // 阴影由卡片底纹提供，保持透明区域便于压缩。
+   ctx.drawImage(gl.domElement,id%10*tile,Math.floor(id/10)*tile)
+   scene.remove(o);model.dispose()
+   continue
+ }
+ // 比较同一画布上的初始帧和倒放结果，验证斑点、凹陷均能复原。
+ function draw(age){
+   model.apply(age);gl.render(scene,cam)
+   if(!gl.info.render.triangles||gl.getContext().getError())throw Error('渲染失败 '+name)
+   return gl.domElement.toDataURL()
+ }
+ const profile=finishFor(id)
+ if(opts.has('verify')){
+   const fresh=draw(0),aged=draw(1)
+   if(fresh!==draw(0))throw Error('倒放残留 '+name)
+   if((fresh===aged)!==(profile==='sealed'))throw Error('变化与食材类型不符 '+name)
+ }
+ const phases=stages?[0,.38,.66,1]:[Number(opts.get('age')||0)]
+ phases.forEach((age,i)=>{
+   const card=document.createElement('section')
+   card.innerHTML='<img src="'+draw(age)+'">'+name+(stages?' · '+profiles[profile].labels[i]:'')
+   document.body.append(card)
+ })
+ scene.remove(o);model.dispose()
+}
+if(atlas){
+ const link=document.createElement('a')
+ link.href=atlas.toDataURL('image/webp',.84);link.download='catalog.webp';link.textContent='导出图鉴缩略图'
+ document.body.append(link)
+ console.info('[验收] 图鉴缩略图已生成',foods.length)
+}
+console.info('[验收] 食材已渲染',document.querySelectorAll('section').length)
+</script>

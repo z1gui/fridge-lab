@@ -1,0 +1,29 @@
+/* 编织菜筐保持小尺寸，标签和露出的食材可分别点选。 */
+.homeCrate{position:absolute;left:calc(50% + min(25vh,23vw));bottom:15%;display:grid;justify-items:center;z-index:2;filter:drop-shadow(0 8px 8px #214b8524)}
+.crate{display:flex;align-items:flex-end;justify-content:center;position:relative;width:clamp(124px,20vh,196px);height:clamp(78px,13vh,121px);isolation:isolate}
+.crate:before,.crate:after{content:'';position:absolute;bottom:0;left:4%;width:92%;height:55%;border-radius:10% 10% 25% 25%/15% 15% 47% 47%;pointer-events:none}
+.crate:before{background:#a75421;z-index:-1;bottom:10%;border-radius:45%}
+.crate:after{background:repeating-linear-gradient(90deg,#8f441325 0 4%,transparent 4% 10%),repeating-linear-gradient(#f4ae50 0 20%,#d88938 20% 26%);border-top:7px solid #ffc466;box-shadow:inset 0 -6px #b66228,inset 0 4px #ca702c;transform:perspective(120px) rotateX(-17deg);height:38%}
+.crate button,.crate>img{width:34%;max-width:48%;height:70%;padding:0;margin:0 -2% 29%;object-fit:contain}
+.crate button:nth-child(2){translate:0 -13%}
+.crate button:hover{background:none;transform:translateY(-6px)}
+.crate img{object-fit:contain;pointer-events:none}
+.crate button img{width:100%;height:100%}
+.homeCrate>button{background:#fff9e8;color:#864719;font-size:14px;padding:8px 14px;margin-top:-8px;z-index:1;box-shadow:0 3px #edb467}
+.pantryRow{display:flex;align-items:center;gap:12px}
+@media(max-width:740px),(max-aspect-ratio:19/20){
+ .homeCrate{left:auto;right:3%;bottom:18%}
+ .homeCrate .crate{width:98px;height:63px}
+ .homeCrate>button{font-size:11px;padding:6px 9px}
+ .pantryRow{gap:5px}.pantryRow .doorControls button{padding:7px;font-size:11px}
+}
+/* 食材露出筐沿，手机上把菜筐放在门轴右侧。 */
+.homeCrate .crate button{margin-bottom:17%}
+.homeCrate .crate button:nth-child(2){translate:0 -8%}
+.homeCrate .crate button img{scale:1.17}
+#foodTip{position:fixed;z-index:4;pointer-events:none;padding:7px 12px;background:#163e7de8;color:white;border-radius:20px;font-size:14px}
+@media(max-aspect-ratio:19/20){
+ .homeCrate{right:1.5%;bottom:21%}
+ .homeCrate .crate{width:min(23vw,120px);height:min(15vw,80px)}
+ .homeCrate>button{font-size:10px;padding:6px 7px}
+}

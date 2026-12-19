@@ -1,0 +1,48 @@
+/* 展台与双组实验共用工具栏，独立占一行，避免放大后遮住食材。 */
+.viewer .showroom .spinTip{position:relative;left:auto;bottom:auto;transform:none;display:flex;align-items:center;gap:5px;margin:0 auto;padding:5px;white-space:nowrap;border:1px solid #e6f5ff;border-radius:32px;background:#fff;box-shadow:0 5px 0 #10428f25,0 12px 26px #0d38692b;color:#1956af;font-size:14px;font-weight:700;z-index:1}
+.viewer .spinTip button{padding:0;min-width:36px;height:36px;border-radius:50%;background:#eaf4ff;color:#1666ca}
+.viewer .spinTip .autoTurn{border-radius:24px;padding:0 13px;gap:6px;background:#216fe7;color:white}
+.viewer .spinTip .autoTurn[aria-pressed=true]{background:#ffda59;color:#6b4200}
+.viewer .spinTip button:hover:not(:disabled){filter:brightness(.96)}
+.viewer .spinTip output{font-size:14px;font-variant-numeric:tabular-nums;text-align:center;min-width:46px}
+.viewer .spinTip button:focus-visible{outline:3px solid #ffbf37;outline-offset:2px}
+.viewer .spin{user-select:none;-webkit-user-select:none}
+.viewer:not(.comparing) .showroom:after{content:"拖动旋转 360°  ·  滚轮缩放";display:block;text-align:center;font-weight:600;color:white;font-size:13px;letter-spacing:.5px;margin:12px auto 0;text-shadow:0 1px 4px #12376f}
+.viewer.comparing .showroom .spinTip{padding:3px;gap:3px;font-size:12px}
+.viewer.comparing .spinTip button{min-width:30px;height:30px}
+.viewer.comparing .spinTip output{font-size:12px;min-width:40px}
+@media(pointer:coarse){
+ .viewer:not(.comparing) .showroom:after{content:"拖动旋转 360°  ·  双指缩放"}
+}
+@media(max-width:740px) and (orientation:portrait){
+ .viewer:not(.comparing) .showroom:after{display:none}
+ .viewer:not(.comparing) .showroom .spinTip{left:50%;transform:translateX(-50%);margin:0}
+ .viewer .showroom .spinTip{gap:3px;font-size:12px;padding:4px}
+ .viewer .spinTip button{min-width:33px;height:33px}
+ .viewer .spinTip .autoTurn{padding:0 9px;gap:4px}
+ .viewer .spinTip output{min-width:41px;font-size:13px}
+ .viewer.simulating:not(.comparing) .showroom{width:min(77vw,28dvh)}
+}
+@media(max-width:600px),(max-height:650px){
+ .viewer.comparing .spinTip .autoTurn span{display:none}
+ .viewer.comparing .spinTip .autoTurn{padding:0}
+ .viewer.comparing .spin{height:clamp(115px,35vw,185px)}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .viewer:not(.comparing) .showroom:after{display:none}
+ .viewer:not(.comparing) .showroom .spinTip{left:50%;transform:translateX(-50%);margin:0}
+ .viewer .spinTip .autoTurn span{display:none}
+}
+/* 高倍率时把操作提示换成平移，避免边缘细节落在观察范围外。 */
+.viewer:not(.comparing) .showroom[data-enlarged=true]:after{content:"Shift + 拖动平移  ·  双击复位"}
+@media(pointer:coarse){
+ .viewer:not(.comparing) .showroom[data-enlarged=true]:after{content:"双指平移  ·  双击复位"}
+}
+/* 放大时显示镜片边界，让裁切范围清楚可见。 */
+.viewer:not(.comparing) .showroom[data-enlarged=true] .spin{
+ overflow:hidden;border-radius:50%;
+ background:radial-gradient(circle at 34% 26%,#f3fcffac,#c2e7ff7a 72%,#81c3ff9e);
+ box-shadow:0 0 0 3px #ffffffd9,0 0 0 8px #a7dcff70,0 16px 28px #134b9a30;
+}
+.viewer:not(.comparing) .showroom[data-enlarged=true] .spinTip{top:6px}
+.viewer:not(.comparing) .showroom[data-enlarged=true]:after{padding-top:6px}

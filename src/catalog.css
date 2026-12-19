@@ -1,0 +1,123 @@
+/* 图鉴保留冰箱的蓝白圆角风格，卡片中用不同底色区分三个温区。 */
+.catalog{padding:0;border:3px solid white;border-radius:32px;color:#153762;background:#f3f8ff;width:min(1080px,94vw);height:min(822px,90dvh);max-width:none;max-height:none;overflow:hidden;box-shadow:0 10px 0 #9cc8f9,0 28px 75px #0c428b59}
+.catalog[open]{animation:appear .22s}
+.catalog::backdrop{background:#10366699}
+.catalogBody{height:100%;display:grid;grid-template-columns:188px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+.catalogHeading,.catalogHeading h2,.catalogTools,.foodTabs,.findFood,.catalogTools b,.foodCard small{display:flex;align-items:center}
+.catalogHeading{grid-column:1/-1;gap:18px;padding:18px 25px;background:white;border-bottom:1px solid #dbeaff}
+.catalogHeading h2{gap:12px;margin:0;font-size:25px;letter-spacing:1px;white-space:nowrap}
+.catalogHeading h2 span{display:grid;place-items:center;width:44px;height:42px;color:white;background:linear-gradient(#4e9fff,#216cee);border-radius:15px;box-shadow:0 4px #155bcc;transform:rotate(-6deg)}
+.findFood{margin-left:auto;gap:9px;padding:0 15px;height:43px;background:#eff6ff;color:#4782c9;width:min(330px,38vw);border-radius:24px;box-shadow:inset 0 0 0 1px #deecfd}
+.findFood:focus-within{box-shadow:0 0 0 3px #9ac9ff}
+.findFood input{font:inherit;font-size:15px;outline:0;border:none;background:none;color:#234772;width:100%;min-width:0}
+.findFood input::placeholder{color:#6887ab}
+.catalogClose{order:2;width:38px;height:38px;background:#e9f3ff;color:#1e65bb}
+.catalogClose:hover{background:#d4e8ff}
+.catalogKinds{grid-row:2/4;background:white;border-right:1px solid #deebfb;display:flex;flex-direction:column;gap:7px;padding:20px 13px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.catalogKinds button{justify-content:flex-start;border-radius:15px;color:#416288;gap:8px;font-size:15px;min-height:45px;padding:0 12px;white-space:nowrap}
+.catalogKinds button svg{color:#4489d8}
+.catalogKinds button span{margin-left:auto;font-size:12px;color:#6280a7;font-weight:600}
+.catalogKinds button[aria-pressed=true]{color:white;background:linear-gradient(135deg,#4295ff,#236aef);box-shadow:0 4px #1656cf;font-weight:750}
+.catalogKinds button[aria-pressed=true] :is(svg,span){color:inherit}
+.catalogTools{justify-content:space-between;gap:10px;padding:17px 23px 13px}
+.catalogTools b{font-size:19px;gap:10px}
+.catalogTools small{font-size:13px;color:#1558ab;padding:4px 10px;background:#dfedff;border-radius:25px}
+.foodTabs{background:#e1edfc;padding:4px;border-radius:24px}
+.foodTabs button{white-space:nowrap;color:#466996;font-size:14px;padding:7px 17px}
+.foodTabs button[aria-pressed=true]{color:#165dcb;background:white;box-shadow:0 2px 6px #25568c24;font-weight:750}
+.catalogItems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;grid-auto-rows:max-content;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#acc9ed transparent;padding:5px 20px 24px}
+.foodCard{display:flex;flex-direction:column;gap:5px;position:relative;padding:5px 5px 12px;border-radius:21px;border:1px solid #e2eeff;color:#153762;background:white;box-shadow:0 4px 0 #dceafa;font-size:16px;font-weight:750;line-height:1.3;min-width:0}
+.foodArt{order:-1;position:relative;display:grid;place-items:center;border-radius:16px;width:100%;height:clamp(100px,14svh,132px);margin-bottom:4px;background:linear-gradient(155deg,#eefaff,#dceeff);overflow:hidden}
+.foodCard small{color:#3671ad;font-size:12px;gap:4px;font-weight:600}
+.foodCard[data-zone-name=冷冻] .foodArt{background:linear-gradient(145deg,#f2f1ff,#e1e3ff)}
+.foodCard[data-zone-name=冷冻] small{color:#5b55b5}
+.foodCard[data-zone-name=室温] .foodArt{background:linear-gradient(145deg,#fff8e8,#ffeabb)}
+.foodCard[data-zone-name=室温] small{color:#975b18}
+.catalog button:focus-visible{outline:3px solid #ffbb33;outline-offset:1px}
+@media(hover:hover){
+ .foodCard:hover{background:white;color:#153762;border-color:#91c0ff}
+}
+.catalogEmpty{grid-column:1/-1;text-align:center;display:grid;justify-items:center;gap:11px;padding:7dvh 0;color:#597da2;font-size:14px}
+.catalogEmpty b{color:#254a80;font-size:18px}
+.catalogEmpty button{background:#ffdf65;color:#644205;box-shadow:0 3px #e8ae2c;padding:9px 20px}
+@media(max-width:820px),(max-height:560px){
+ .catalog{width:96vw;height:93dvh;border-radius:24px}
+ .catalogBody{display:flex;flex-direction:column}
+ .catalogHeading{padding:12px 14px;gap:10px;flex-wrap:wrap}
+ .catalogHeading h2{font-size:20px}
+ .catalogHeading h2 span{width:34px;height:33px;border-radius:12px}
+ .catalogHeading h2 svg{width:20px}
+ .catalogClose{margin-left:auto;width:34px;height:34px}
+ .findFood{width:47%;height:37px}
+ .catalogKinds{flex:none;flex-direction:row;gap:7px;padding:9px 12px 12px;scrollbar-width:none;border:none}
+ .catalogKinds button{min-height:34px;font-size:13px;gap:5px;background:#eef5ff;padding:0 11px;border-radius:20px}
+ .catalogKinds button span{display:none}
+ .catalogKinds button svg{width:16px}
+ .catalogTools{padding:9px 12px 7px}
+ .catalogTools b{font-size:15px;gap:6px}
+ .catalogTools small{padding:3px 6px;font-size:12px}
+ .foodTabs{padding:3px}
+ .foodTabs button{padding:6px 10px;font-size:13px}
+ .catalogItems{padding:5px 11px 20px;gap:12px;grid-template-columns:repeat(auto-fill,minmax(133px,1fr))}
+ .foodCard{font-size:15px}
+}
+@media(max-width:520px) and (min-height:561px){
+ .findFood{order:3;width:100%}
+ .findFood input{font-size:16px}
+}
+@media(max-width:365px){
+ .foodTabs button{padding:6px 7px}
+ .catalogTools b{font-size:13px}
+ .catalogItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 窄屏把所有种类展开为两排，避免横滑才能找到后几类。 */
+@media(max-width:820px) and (min-height:561px){
+ .catalogKinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 5px;padding:7px 10px 11px}
+ .catalogKinds button{justify-content:center;padding:0 2px;font-size:clamp(12px,3.4vw,14px)}
+}
+@media(max-width:560px) and (min-height:561px){
+ .catalogKinds button svg{display:none}
+}
+/* 限制滚动区域的重绘边界，避免透过毛玻璃重复合成冰箱场景。 */
+.catalogItems{contain:layout paint;isolation:isolate;background:#f3f8ff;overflow-anchor:none}
+.catalogItems .cardFavorite{transition:none}
+.foodArt canvas.foodSprite{width:auto;max-width:100%;object-fit:contain}
+.catalogTile{position:relative;min-width:0}
+.catalogTile .foodCard{width:100%;transition:none}
+.foodSprite{height:94%;aspect-ratio:1;position:absolute;background:url('./textures/catalog.webp') no-repeat;background-size:1000% 2000%;pointer-events:none}
+.cardFavorite,.detailFavorite{color:#6785ad;background:#fffffff2;box-shadow:0 2px 5px #2d5e9221}
+.cardFavorite{position:absolute;right:10px;top:10px;width:31px;height:31px;padding:0}
+.cardFavorite:hover,.detailFavorite:hover,.cardFavorite[aria-pressed=true],.detailFavorite[aria-pressed=true]{color:#e13764;background:#fff0f4}
+.cardFavorite[aria-pressed=true] svg,.detailFavorite[aria-pressed=true] svg{fill:#ff638b;animation:favoritePop .28s}
+@keyframes favoritePop{50%{transform:scale(1.28)}}
+.detailFavorite{position:absolute;right:57px;top:16px;padding:0 11px;height:32px;gap:5px;font-size:13px;background:#eff5ff}
+.catalogShelves{display:flex;gap:3px;padding:4px;border-radius:25px;background:#ecf4ff;flex-shrink:0}
+.catalogShelves button{padding:9px 13px;gap:6px;font-size:14px;color:#46648b;white-space:nowrap}
+.catalogShelves button span{font-size:12px;font-variant-numeric:tabular-nums}
+.catalogShelves button[aria-pressed=true]{color:#165bcc;background:white;box-shadow:0 2px 6px #235c9624;font-weight:750}
+.catalogShelves button:nth-child(2) svg{color:#ed446e;fill:#ff97b2}
+.catalogShelves button:last-child svg{color:#377ee7}
+.catalogHeading .findFood{min-width:0}
+.catalogClose{flex:none}
+@media(max-width:980px){
+ .catalogHeading{flex-wrap:wrap;gap:9px 15px;padding:12px 16px}
+ .catalogShelves{order:4;width:100%;justify-content:center}
+ .catalogShelves button{flex:1;padding:7px 5px}
+ .catalogHeading .findFood{width:45%}
+ .catalogHeading .catalogClose{margin-left:0}
+}
+@media(max-width:540px){
+ .catalogHeading{padding:10px;gap:8px}
+ .catalogHeading .findFood{order:3;width:100%;height:34px}
+ .catalogHeading .catalogClose{margin-left:auto}
+ .catalogShelves button{font-size:13px;padding:6px 3px;gap:4px}
+ .catalogShelves button:first-child{flex:.65}
+ .cardFavorite{width:34px;height:34px}
+ .catalogKinds{padding-top:3px}
+}
+@media(max-width:365px),(max-height:480px){
+ .catalogShelves button span{display:none}
+ .catalogShelves button{font-size:12px}
+ .detailFavorite{padding:0 7px;right:52px}
+}

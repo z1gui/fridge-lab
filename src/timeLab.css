@@ -1,0 +1,126 @@
+/* 圆角实验面板，保留左侧三维模型的手势区域 */
+.labStart,.labTitle,.labSubject,.mood,.labRow,.ticks,.positions{display:flex;align-items:center}
+.labStart{width:100%;background:#ffdf64;color:#613a0b;font-size:15px;padding:12px;margin:12px 0;box-shadow:0 4px #edac38}
+.labStart:hover,.labQuick:hover{background:#ffec93;color:#593603}
+.labQuick{background:#ffdf64;color:#593603;padding:8px 13px;font-size:14px}
+.labQuick svg{fill:none;color:inherit}
+.hint:has(.labQuick){padding:6px 6px 6px 15px}
+.viewer.simulating .timeCard{width:min(404px,46vw);padding:22px;max-height:93dvh;scrollbar-width:thin}
+.labTitle{font-size:15px;font-weight:750;color:#1a66dc;gap:6px}
+.labSubject,.labRow,.ticks{justify-content:space-between}
+.labSubject{margin:13px 0}
+.labSubject select{border:none;background:transparent;color:#153368;font:inherit;font-size:23px;font-weight:800;cursor:pointer;max-width:58%}
+.mood{font-weight:700;font-size:13px;border-radius:24px;padding:6px 10px;gap:5px;background:#d6faea;color:#097353}
+.tone1{background:#fff0af;color:#805507}
+.tone2,.tone3{background:#ffe1cd;color:#a0431d}
+.timeline{background:linear-gradient(125deg,#207af6,#2055d3);border-radius:22px;padding:13px 17px;color:white}
+.labRow button{background:#ffffff29;color:white;width:33px;height:33px;padding:7px}
+.labRow button:first-child{background:#ffdf64;color:#184eb9}
+.labRow button:first-child svg{fill:currentColor}
+.labRow strong{color:white;font-size:19px;font-variant-numeric:tabular-nums}
+.timeCard input{cursor:pointer;min-width:0;width:100%;height:24px;margin:4px 0;display:block;accent-color:#ffdf64}
+.ticks{font-size:12px}
+.climate{gap:5px;white-space:nowrap;color:#1654a7;font-size:14px;font-weight:650;margin:12px 0 8px}
+.climate input{margin:0 6px;accent-color:#2074ef}
+.climate b{min-width:49px;text-align:right}
+.positions{gap:4px;background:#e4efff;padding:4px;border-radius:24px}
+.positions button{flex:1;padding:8px 0;font-size:14px;white-space:nowrap;color:#2a5689}
+.positions button[aria-pressed=true]{background:white;box-shadow:0 2px 7px #14437b24;color:#1366dd}
+.labLesson{margin:14px 0 8px;font-size:14px;line-height:1.6;color:#254569}
+.labLesson strong{display:block;font-size:14px;color:#ae4204}
+.labNote,.labNote a{font-size:12px;line-height:1.6;color:#526885}
+.labNote a,.labBack{color:#1962c2}
+.labBack{font-size:13px;margin:9px auto 0;padding:5px 10px}
+@media(max-width:740px){
+ .labQuick{font-size:12px;padding:7px 9px;gap:4px}
+ .hint:has(.labQuick){padding:4px}
+ .hint:has(.labQuick)>span,.hint:has(.labQuick)>svg{display:none}
+}
+@media(max-width:740px) and (orientation:portrait){
+ .viewer.simulating{gap:1.5dvh}
+ .simulating .showroom{width:min(77vw,29dvh)}
+ .simulating .spinTip{font-size:12px;padding:2px 5px 2px 10px}
+ .simulating .spinTip button{padding:6px}
+ .viewer.simulating .timeCard{width:94vw;max-height:60dvh;padding:16px}
+ .labSubject{margin:8px 0}.labSubject select{font-size:20px}
+ .timeline{padding:9px 14px}.climate{margin:8px 0}
+ .labLesson{font-size:13px;margin:9px 0 5px}
+}
+/* 切换警示或文案时保持时间轴原位，避免指针拖动时控件跳动。 */
+.viewer.simulating .timeCard{height:min(530px,93dvh)}
+.labNote.safetyNote{margin-top:10px;color:#70520c;background:#fff3c5;padding:5px 8px;border-radius:10px;text-align:center}
+.labTitle svg{flex:none}
+.labSubject select{padding-right:4px}
+@media(max-width:740px) and (orientation:portrait){
+ .viewer.simulating .timeCard{height:60dvh}
+}
+
+/* 单组保留原布局，双组在同一张实验卡中上下对齐模型与各自的设置。 */
+.labShell{display:contents}
+.compareToggle{font-size:13px;padding:7px 12px;color:#734306;background:#ffe070;gap:5px;margin-left:6px;box-shadow:0 3px #f4ad3d}
+.compareToggle:hover{background:#ffeb99;color:#654317}
+.viewer.comparing[open]{display:block;overflow:auto;padding:12px 0}
+.comparing .labShell{display:flex;flex-direction:column;position:relative;width:min(860px,95vw);margin:0 auto;padding:16px 24px;border:3px solid white;border-radius:32px;background:#f8fcff;box-shadow:0 20px 60px #0a367f55}
+.viewer.comparing .timeCard{display:contents;animation:none;backdrop-filter:none}
+.comparing .labHeader{order:1;display:flex;align-items:center;justify-content:space-between;padding-right:45px;margin-bottom:12px}
+.comparing .labSubject{margin:0}
+.comparing .labSubject select{max-width:none;font-size:20px}
+.comparing .close{top:14px;right:16px}
+.pairLabels,.pairControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pairLabels{order:2}
+.pairLabels>div,.pairControls>div{padding:10px 16px;background:#e1f1ff;border-radius:20px 20px 0 0}
+.pairLabels>div{display:flex;align-items:center;justify-content:space-between;color:#185bad;padding-bottom:0}
+.pairLabels>div+div,.pairControls>div+div{background:#fff0d6;color:#a64b13}
+.comparing .showroom{order:3;width:100%;isolation:auto;position:relative;background:linear-gradient(to right,#e1f1ff calc(50% - 6px),transparent calc(50% - 6px) calc(50% + 6px),#fff0d6 calc(50% + 6px))}
+.comparing .showroom:before{display:none}
+.comparing .spin{height:clamp(175px,30dvh,315px);aspect-ratio:auto;filter:drop-shadow(0 11px 8px #34467133)}
+.comparing .spinTip{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:12px;box-shadow:0 4px 12px #14437b1a;padding:3px 4px 3px 10px;gap:4px}
+.comparing .spinTip button{padding:5px}
+.pairControls{order:4}
+.pairControls>div{border-radius:0 0 20px 20px;padding-top:0}
+.pairControls .climate{margin:4px 0 7px}
+.pairControls .positions{background:#bedcfb80}
+.pairControls>div+div .positions{background:#ffdca6}
+.pairControls>div+div .climate,.pairControls>div+div button{color:#904515}
+.pairControls>div+div input{accent-color:#eb792b}
+.comparing .timeline{order:5;margin-top:12px;padding:10px 18px 8px}
+.comparing .timeline input{margin:0}
+.comparing .labSummary{order:6;display:flex;flex-direction:column}
+.comparing .labLesson{order:-1;min-height:69px;margin:12px 0 0}
+.comparing .labLesson b{color:#175dc4;margin-right:6px}
+.comparing .labNote.safetyNote{margin:4px 0}
+.comparing .labBack{position:absolute;bottom:12px;right:20px}
+@media(max-width:740px){
+ .comparing .labShell{padding:12px 9px;border-radius:22px}
+ .comparing .labHeader{padding-right:32px}
+ .comparing .labTitle{font-size:0;gap:0}
+ .comparing .labTitle>svg,.pairControls .climate svg{display:none}
+ .comparing .compareToggle{margin:0;font-size:12px;padding:7px}
+ .comparing .labSubject select{font-size:17px}
+ .comparing .close{top:10px;right:8px}
+ .pairLabels>div,.pairControls>div{padding-left:6px;padding-right:6px}
+ .pairLabels b{font-size:12px}
+ .pairLabels .mood{font-size:11px;gap:2px;padding:5px}
+ .pairLabels .mood svg{width:15px;height:15px}
+ .comparing .spin{height:clamp(122px,39vw,200px)}
+ .comparing .spinTip{font-size:0;gap:0;bottom:0;padding:2px}
+ .comparing .spinTip>svg{display:none}
+ .pairControls .climate{font-size:11px;gap:1px}
+ .pairControls .climate b{font-size:12px;min-width:34px}
+ .pairControls input{margin:0 3px}
+ .pairControls .positions{border-radius:12px;padding:3px;gap:1px}
+ .pairControls .positions button{font-size:12px;white-space:nowrap;line-height:1.2;border-radius:10px;padding:4px 0;min-height:38px}
+ .comparing .labBack{position:static;margin-top:5px}
+ .comparing .labLesson{min-height:0}
+}
+
+/* 对比组的窄屏标签保持单行，完整位置名称留给读屏和大屏。 */
+.shortPlace{display:none}
+.comparing .labLesson strong{text-align:left}
+@media(max-width:740px){
+ .pairControls .fullPlace{display:none}
+ .pairControls .shortPlace{display:inline}
+}
+@media(min-height:740px){
+ .viewer.comparing[open]{padding-top:clamp(14px,calc(35dvh - 235px),12dvh)}
+}

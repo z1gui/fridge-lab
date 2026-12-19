@@ -1,0 +1,102 @@
+/* 弹窗沿用门上的奶黄色纸张、蓝色笔迹和红图钉。 */
+nav .tipsOpen{width:auto;white-space:nowrap}
+nav .tipsOpen svg{color:#ae6d0a;fill:#ffe675}
+.tipBoard{width:min(424px,92vw);max-width:none;max-height:94dvh;overflow:auto;background:transparent;border:none;padding:24px 9px 15px;outline:none;color:#173e78;scrollbar-width:thin}
+.tipBoard::backdrop{background:#113b7969;backdrop-filter:blur(7px)}
+.tipSheet{position:relative;background:linear-gradient(150deg,#fff7bf,#ffe370);padding:23px;border:2px solid #fff9c7;border-radius:24px;box-shadow:0 6px #e4a83c,0 11px 10px #07348140}
+/* 从门上便利贴中心飞入，落定时图钉轻弹，关闭时沿原路收回。 */
+.tipBoard[open]{--launch:translate(calc(var(--launch-x) - 50vw),calc(var(--launch-y) - 50vh)) rotate(9deg) scale(.13);animation:tipOpen .51s cubic-bezier(.22,.72,.28,1) both}
+.tipBoard[open]::backdrop{animation:tipDim .32s ease-out}
+.tipBoard[open].returning{animation:tipReturn .25s ease-in both;pointer-events:none}
+.tipBoard.returning::backdrop{animation:tipDim .25s reverse both}
+.tipLoading{min-height:245px;display:grid;place-items:center}
+.tipBoard[open] .tipPin{animation:tipTack .32s .3s both}
+@keyframes tipOpen{
+ 0%{opacity:.35;transform:var(--launch)}
+ 66%{opacity:1;transform:translateY(-9px) rotate(2.5deg) scale(1.035)}
+ 85%{transform:translateY(3px) rotate(-1deg) scale(.99)}
+ 100%{transform:none}
+}
+@keyframes tipTack{0%{opacity:0;transform:translateY(-22px) scale(1.4)}65%{opacity:1;transform:scale(.85)}100%{transform:none}}
+@keyframes tipReturn{to{transform:var(--launch);opacity:0}}
+@keyframes tipDim{from{background:transparent;backdrop-filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.tipBoard[open]::backdrop{animation:none}}
+.tipPin{position:absolute;top:-15px;left:calc(50% - 15px);background:radial-gradient(circle at 32% 22%,#ffedce 3%,#ff7862 18%,#fc432e 60%,#c22720);width:30px;height:30px;border-radius:50%;box-shadow:0 4px #bb3422,2px 9px 6px #a5591c55}
+.tipHead,.tipActions,.tipSubject,.tipMeta,.tipList>div,.tipConfirm{display:flex;align-items:center;gap:10px}
+.tipHead h2{font-size:21px;margin:0;letter-spacing:.6px}
+.tipHead button,.tipList>div>button[aria-label]{width:33px;height:33px;background:#fffce0;color:#184d94;padding:0}
+.tipHead button:last-child{margin-left:auto}
+.tipPaper{position:relative;margin:17px 0 20px;border:2px solid white;padding:18px 19px;border-radius:17px;background:repeating-linear-gradient(#fffef5 0 28px,#f0edda 28px 29px);box-shadow:0 4px #ecbe4c;overflow-wrap:anywhere;animation:tipFlip .24s ease-out}
+@keyframes tipFlip{from{opacity:.35;transform:translateY(6px) rotate(1deg)}to{opacity:1;transform:none}}
+.tipMotto{display:block;width:max-content;font:bold italic 15px Georgia,serif;color:#316eb2;background:#deedff;padding:4px 11px;transform:rotate(-3deg);border-radius:6px;margin-bottom:10px}
+.tipSubject{gap:13px}
+.tipSubject h3,.tipByline{font-size:22px;margin:0 0 4px;line-height:1.45}
+.tipPicture{width:73px;height:73px;position:relative;display:grid;place-items:center;background:#e1f2ff;border-radius:19px;flex:none}
+.tipPaper p{white-space:pre-wrap;font-size:18px;font-weight:700;line-height:1.61;margin:12px 0}
+.tipPaper small,.tipWhy{font-size:14px;line-height:1.65;color:#45638a}
+.tipActions>button,.tipBoard .tipPrimary{font-size:15px;padding:12px 10px;font-weight:750;flex:1;color:#205396;background:white;box-shadow:0 4px #dfb24e}
+.tipBoard .tipPrimary{color:white;background:linear-gradient(#398bff,#2068ed);box-shadow:0 4px #1246b8;width:100%}
+.tipActions>button:hover,.tipBoard .tipPrimary:hover{filter:brightness(1.06)}
+.tipBoard button:focus-visible{outline:3px solid #2974fa;outline-offset:2px}
+.tipMine{margin:18px auto -6px;color:#6b4d10;font-size:14px;padding:5px 10px;gap:4px}
+.tipBoard form label{display:block;font-size:15px;font-weight:700;margin:15px 0 0}
+.tipBoard form :is(input,textarea){display:block;margin-top:7px;border-radius:14px;resize:vertical;font:inherit;font-weight:500;line-height:1.55;font-size:16px;color:#173e78;background:#fffef6;width:100%;border:2px solid #fff;padding:10px 12px;outline-color:#418bff}
+.tipMeta{justify-content:space-between;color:#765114;font-size:12px;margin:9px 0 18px}
+.tipList{margin:17px 0;display:grid;gap:9px}
+.tipList>div{background:#fffef4;border-radius:15px;padding:9px;flex-wrap:wrap}
+.tipList p{text-align:center;font-size:15px;line-height:1.6}
+.tipEntry{display:grid;text-align:left;justify-content:stretch;min-width:0;flex:1;overflow-wrap:anywhere;font-size:15px;gap:5px;border-radius:10px;padding:6px;white-space:pre-wrap}
+.tipEntry strong{text-align:left;font-size:14px;color:#2170e7}
+.tipConfirm{margin-left:auto}
+.tipConfirm button{font-size:13px;padding:7px}
+.tipConfirm button:last-child,.tipSheet [role=alert]{color:#a8321f;background:#ffe5da}
+@media(max-width:1100px){.inside .switch{top:12%}}
+@media(max-width:740px){
+ nav .tipsOpen{padding:0 8px}
+ .tipSheet{padding:17px}
+ .tipPaper{padding:14px}
+ .tipPaper p{font-size:16px}
+}
+@media(max-width:570px){
+ header .brand{font-size:0;gap:0}
+}
+@media(max-width:365px){
+ header .brand .fridgeIcon{width:28px}
+ header nav button{font-size:11px}
+}
+/* 公开便签的爱心印章，点赞后弹一下。 */
+.tipSocial,.tipLinks{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.tipSocial button{font-size:14px;padding:9px 13px;color:#215baf;background:#deedff;box-shadow:0 3px #b9d8ff}
+.tipSocial .tipLike{color:#c42850;background:#ffe2ea;box-shadow:0 3px #ffaabf}
+.tipLike[aria-pressed=true]{color:white;background:#e63661;box-shadow:0 3px #aa1d49}
+.tipLike[aria-pressed=true] svg{animation:tipHeart .38s ease-out}
+@keyframes tipHeart{50%{transform:scale(1.55) rotate(-12deg)}}
+.tipBoard button:disabled{opacity:.6;cursor:default}
+.tipBoard [role=alert],.tipOffline{padding:9px;border-radius:12px;font-size:14px;line-height:1.5}
+.tipEntry small{color:#576e8f}
+.tipLinks .tipMine{padding-inline:2px}
+/* 排行榜用奖牌色区分前三，滚动时保留排序按钮和翻页入口。 */
+.rankTabs,.rankPages,.rankHead{display:flex;align-items:center;gap:7px}
+.rankTabs{margin:17px 0 12px;background:#f0c45170;border-radius:20px;padding:4px}
+.rankTabs button{flex:1;color:#765114;font-size:15px;padding:9px 0}
+.rankTabs [aria-pressed=true]{background:#2878f4;color:white;box-shadow:0 3px #1652b3}
+.rankList{max-height:min(46dvh,415px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a945 transparent;margin-bottom:14px;padding:0 3px 3px}
+.rankList article{background:#fffef5;border:2px solid white;border-radius:16px;box-shadow:0 3px #edbd50;padding:11px 12px;overflow-wrap:anywhere}
+.rankList article+article{margin-top:10px}
+.rankList p{font-size:15px;line-height:1.55;margin:8px 0 0;white-space:pre-wrap}
+.rankHead strong{font-size:14px;color:#265caa}
+.rankBadge{display:grid;place-items:center;flex:none;min-width:26px;height:26px;border-radius:15px;background:#deedff;font:bold 15px Georgia;padding:0 4px}
+.rankBadge[data-place="1"]{color:#864500;background:#ffdc4b;box-shadow:0 3px #f7a51d}
+.rankBadge[data-place="2"]{color:#405276;background:#dfe8f3;box-shadow:0 3px #a5b6d3}
+.rankBadge[data-place="3"]{color:#893c1c;background:#ffc59a;box-shadow:0 3px #e38a57}
+.rankHead .tipLike{flex:none;margin-left:auto;color:#ba2652;background:#ffe2ea;padding:8px 10px;font-size:14px;gap:5px}
+.rankHead .tipLike[aria-pressed=true]{color:white;background:#de315e}
+.rankPages{justify-content:space-between;margin:0 0 13px;font-size:14px}
+.rankPages button{font-size:14px;padding:6px;background:#fffce0;color:#205396}
+/* 字数超限时保留原文供修改，服务器仍会独立验证。 */
+.tipQuota{margin-top:15px;padding:10px 12px;border-radius:14px;background:#fffce4;font-size:14px;line-height:1.6}
+.tipQuota b,.tipQuota button{color:#145ac8}
+.tipQuota button{display:inline-flex;text-decoration:underline}
+.tipBoard label small{font-weight:500;color:#765114}
+.tipBoard form [aria-invalid=true]{border-color:#cd432e;outline-color:#cd432e}
+.tipOver,.tipBoard label:has([aria-invalid=true]) small{color:#a52b1d;font-weight:bold}
